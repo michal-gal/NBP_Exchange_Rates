@@ -1,0 +1,11 @@
+[project]
+name = "kantor-nbp"
+version = "0.1.0"
+description = "Kantor - NBP Exchange Rates"
+requires-python = ">=3.10"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

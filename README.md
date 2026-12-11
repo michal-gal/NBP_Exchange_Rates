@@ -8,18 +8,32 @@ A Python application that fetches current currency exchange rates from the Natio
 - Simple console interface for easy interaction.
 
 ## How to run
-1. Clone the repository:
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
+2. Clone the repository:
    ```bash
    git clone https://github.com/michal_gal/Kantor.git
    ```
-2. Navigate to the project folder:
+3. Navigate to the project folder:
    ```bash
    cd Kantor
    ```
-3. Run the application:
+4. Install the project environment:
    ```bash
-   python -m src.main
+   uv sync
+   ```
+5. Run the application:
+   ```bash
+   uv run python -m src.main
    ```
 
+## Tests
+Run the test suite with:
+```bash
+uv run pytest
+```
+
+## Documentation
+Architecture, responsibilities, design patterns, and diagrams are described in [docs/architecture.md](docs/architecture.md).
+
 ## Requirements
-- Python 3.x
+- Python 3.10 or newer

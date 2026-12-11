@@ -13,8 +13,10 @@
 \usepackage{float}
 \usepackage{enumitem}
 \usepackage{graphicx}
+\usepackage{pdflscape}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
+\usepackage{tabularx}
 \usepackage{hyperref}
 
 \setlist[itemize]{label=-}
@@ -82,34 +84,45 @@ Problem podzielono na etapy tworzące potok danych: pobranie danych $\rightarrow
 
 \begin{table}[H]
     \centering
-    \begin{tabular}{@{}lp{10.5cm}@{}}
+    \small
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}X@{}}
         \toprule
         \textbf{Moduł} & \textbf{Odpowiedzialność} \\
         \midrule
-        \texttt{currency.py} & model waluty (\texttt{Currency}), kurs jednostkowy \\
-        \texttt{fetch\_data.py} & pobranie surowych bajtów (\texttt{RateSource}, \texttt{FileRateSource}, \texttt{HttpRateSource}) \\
-        \texttt{rate\_parser.py} & zamiana XML na listę obiektów \texttt{Currency}, błąd \texttt{RateParseError} \\
-        \texttt{observer.py} & interfejs \texttt{Observer} \\
-        \texttt{rate\_table.py} & przechowywanie kursów, powiadamianie obserwatorów, iterator \\
-        \texttt{conversion.py} & algorytmy przeliczania (\texttt{ConversionStrategy} i klasy pochodne) \\
-        \texttt{currency\_converter.py} & koordynacja całości, stany konwertera \\
-        \texttt{console\_view.py}, \texttt{console\_menu.py}, \texttt{menu\_commands.py} & interfejs konsolowy: widok, menu i polecenia menu \\
-        \texttt{main.py} & złożenie aplikacji (wstrzyknięcie zależności) \\
+        \path{src/currency.py} & Model waluty \texttt{Currency} i obliczenie kursu jednej jednostki. \\
+        \path{src/fetch_data.py} & Interfejs \texttt{RateSource} oraz pobieranie XML z HTTP (\texttt{HttpRateSource}) lub pliku (\texttt{FileRateSource}). \\
+        \path{src/rate_parser.py} & Parsowanie XML, walidacja danych i tworzenie obiektów walut; błąd \texttt{RateParseError}. \\
+        \path{src/observer.py} & Interfejs obserwatora \texttt{Observer}. \\
+        \path{src/rate_table.py} & Przechowywanie i wyszukiwanie kursów, powiadamianie obserwatorów oraz iterowanie po walutach. \\
+        \path{src/conversion.py} & Interfejs \texttt{ConversionStrategy} i algorytmy konwersji, w tym wariant z prowizją. \\
+        \path{src/currency_converter.py} & Koordynacja źródła, parsera, tabeli i strategii oraz obsługa stanów konwertera. \\
+        \path{src/menu_command.py} & Abstrakcyjny interfejs polecenia menu \texttt{MenuCommand}. \\
+        \path{src/console_menu.py} & Rejestracja poleceń i pętla menu konsolowego. \\
+        \path{src/console_view.py} & Prezentacja danych, obserwator \texttt{ConsoleView} i polecenia użytkownika. \\
+        \path{src/main.py} & Złożenie aplikacji: tworzenie konkretnych obiektów, wstrzyknięcie zależności i rejestracja poleceń. \\
+        \path{tests/} & Testy jednostkowe logiki, parsera, tabeli kursów, konwertera i poleceń; dane testowe są lokalne. \\
+        \path{pyproject.toml}, \path{uv.lock}, \path{.python-version}, \path{pytest.ini} & Konfiguracja zależności i wersji Pythona oraz ustawienia uruchamiania testów. \\
         \bottomrule
-    \end{tabular}
+    \end{tabularx}
     \caption{Podział na moduły i ich odpowiedzialności.}
 \end{table}
 
-\section{Diagram klas UML}
+\clearpage
+\begin{landscape}
+    \thispagestyle{empty}
+    \section{Diagram klas UML}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.96\linewidth,height=0.74\textheight,keepaspectratio]{diagram.png}
+        \caption{Diagram klas rozwiązania.}
+        \label{fig:uml}
+    \end{figure}
+\end{landscape}
+\clearpage
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{diagram.png}
-    \caption{Diagram klas rozwiązania.}
-    \label{fig:uml}
-\end{figure}
+Na diagramie wzorce zaznaczono notatkami. Polecenia związane z kursami i konwersją korzystają z \texttt{CurrencyConverter}, który pełni rolę fasady i ukrywa szczegóły współpracy źródła, parsera, tabeli i strategii. Wyjątkiem jest \texttt{QuitCommand}, który zatrzymuje menu. \texttt{ConsoleView} otrzymuje także bezpośrednie powiadomienia z \texttt{RateTable} jako obserwator.
 
-Na diagramie wzorce zaznaczono notatkami. Warstwa interfejsu użytkownika (widok i polecenia menu) komunikuje się wyłącznie z klasą \texttt{CurrencyConverter}, która pełni rolę fasady i ukrywa przed nią tabelę kursów.
+Dodatkowe diagramy przepływu komponentów, sekwencji odświeżania i konwersji oraz stanów konwertera znajdują się w pliku \texttt{docs/architecture.md}.
 
 \section{Zastosowane wzorce projektowe}
 
@@ -120,7 +133,7 @@ Wzorzec użyto w dwóch miejscach, w których istnieje kilka wymiennych sposobó
     \item \texttt{RateSource} z implementacjami \texttt{HttpRateSource} (pobranie z internetu) i \texttt{FileRateSource} (odczyt pliku). Dzięki temu konwerter nie zależy od sposobu pozyskania danych, a testy mogą działać bez sieci,
     \item \texttt{ConversionStrategy} z implementacjami \texttt{ViaPlnStrategy} (przeliczenie przez złotego) oraz \texttt{CommissionStrategy}. Ta ostatnia przyjmuje w konstruktorze inną strategię oraz wysokość prowizji i odejmuje ją od wyniku, więc wzór przeliczania istnieje tylko w jednym miejscu.
 \end{itemize}
-Strategię wybiera klient z zewnątrz (w \texttt{main.py}), a konwerter korzysta wyłącznie z interfejsu.
+Strategię wybiera kod składający aplikację w \texttt{main.py}, a konwerter korzysta z interfejsu. W bieżącej konfiguracji używana jest \texttt{ViaPlnStrategy}; \texttt{CommissionStrategy} może ją opakować i zmodyfikować wynik o prowizję.
 
 \subsection{Stan}
 
@@ -162,23 +175,26 @@ Metoda \texttt{RateTable.\_\_iter\_\_} zwraca obiekt jawnej klasy \texttt{Curren
 Poza wymaganymi wzorcami zastosowano:
 \begin{itemize}
     \item \textbf{Polecenie} w menu konsolowym: każda opcja (pokaż waluty, przelicz, odśwież, zakończ) jest osobną klasą dziedziczącą po \texttt{MenuCommand}. \texttt{ConsoleMenu} przechowuje słownik poleceń, więc nowa opcja to nowa klasa i jedna linia rejestracji, bez zmian w menu i bez łańcucha \texttt{if/elif},
-    \item \textbf{Fasadę}: \texttt{CurrencyConverter} jest jedynym punktem wejścia dla interfejsu użytkownika.
+    \item \textbf{Fasadę}: \texttt{CurrencyConverter} upraszcza dostęp poleceń do odświeżania danych, pobrania listy walut i konwersji. Nie jest jedynym punktem komunikacji całego UI, ponieważ \texttt{ConsoleView} otrzymuje powiadomienia jako obserwator,
+    \item \textbf{Dekorator (w ograniczonej formie)}: \texttt{CommissionStrategy} implementuje ten sam interfejs co strategia bazowa, opakowuje ją i modyfikuje wynik o prowizję. Jest jednocześnie wariantem strategii konwersji.
 \end{itemize}
 
 \section{Zasady SOLID}
 
 \begin{itemize}
-    \item \textbf{S (Single Responsibility)}: \texttt{RateParser} tylko parsuje, \texttt{RateSource} tylko pobiera dane, strategia tylko liczy, \texttt{RateTable} tylko przechowuje i powiadamia, widok tylko wyświetla.
-    \item \textbf{O (Open/Closed)}: nowe źródło danych, strategia przeliczania, stan, obserwator lub polecenie menu to nowa klasa, bez modyfikacji istniejących.
-    \item \textbf{L (Liskov Substitution)}: dowolna implementacja \texttt{RateSource}, \texttt{ConversionStrategy}, \texttt{ConverterState} czy \texttt{MenuCommand} może zastąpić typ bazowy bez zmiany poprawności programu. Potwierdzają to testy z różnymi źródłami danych (plik, źródło zawodne, źródło z błędnymi danymi).
-    \item \textbf{I (Interface Segregation)}: interfejsy są małe: \texttt{RateSource} i \texttt{Observer} mają po jednej metodzie, \texttt{ConversionStrategy} i \texttt{MenuCommand} po jednej metodzie roboczej. Polecenia otrzymują tylko te zależności, z których korzystają.
-    \item \textbf{D (Dependency Inversion)}: \texttt{CurrencyConverter} otrzymuje źródło, parser, tabelę i strategię w konstruktorze i zależy od abstrakcji \texttt{RateSource} oraz \texttt{ConversionStrategy}. Konkretne klasy łączy dopiero \texttt{main.py}. Podobnie tabela i widok zależą od wspólnego interfejsu \texttt{Observer}, a menu od abstrakcji \texttt{MenuCommand}.
+    \item \textbf{S (Single Responsibility, pojedyncza odpowiedzialność): w dużej mierze spełniona.} Parser parsuje, źródła pobierają dane, widok je prezentuje, a konwerter koordynuje operacje. \texttt{RateTable} łączy przechowywanie kursów, iterację i powiadamianie obserwatorów. Są to powiązane zadania tabeli, ale przy rozwoju projektu można rozważyć ich rozdzielenie.
+    \item \textbf{O (Open/Closed, otwarte/zamknięte): częściowo spełniona.} Nowe źródło, strategię, obserwatora lub polecenie można dodać jako implementację istniejącego interfejsu. Nowe polecenie wymaga jednak rejestracji w \texttt{main.py}, a dodanie formatu danych lub zmiana reguły zaokrąglania może wymagać modyfikacji istniejącego kodu. Rozszerzalność dotyczy głównie wyznaczonych punktów wymiany.
+    \item \textbf{L (Liskov Substitution, podstawienie Liskov): zgodność wynika z kontraktów i jest częściowo sprawdzana testami.} \texttt{FileRateSource} może zastąpić \texttt{HttpRateSource} w miejscu wymagającym \texttt{RateSource}; oba źródła zwracają bajty. Strategie i polecenia udostępniają wspólne metody interfejsów. Testy używają także źródeł testowych, ale nie dowodzą zgodności wszystkich przyszłych implementacji. Każda nowa implementacja musi zachować typy wyników i oczekiwane zachowanie błędów.
+    \item \textbf{I (Interface Segregation, segregacja interfejsów): w dużej mierze spełniona.} Interfejsy \texttt{RateSource}, \texttt{Observer}, \texttt{ConversionStrategy} i \texttt{MenuCommand} są małe i zawierają po jednej metodzie. \texttt{ConverterState} udostępnia kilka metod, ale odpowiadają one operacjom delegowanym przez konwerter.
+    \item \textbf{D (Dependency Inversion, odwrócenie zależności): częściowo spełniona.} Konwerter używa abstrakcji źródła danych i strategii, a tabela powiadamia przez \texttt{Observer}. Zależności od parsera i tabeli oraz polecenia i widoki korzystające z konwertera wskazują jednak na konkretne klasy. \texttt{main.py} składa aplikację z wybranych implementacji.
 \end{itemize}
+
+\noindent\textbf{Wniosek:} projekt wykorzystuje SOLID jako kierunek projektowy, ale nie spełnia wszystkich zasad w pełni. Najbardziej widoczne są rozdzielenie głównych odpowiedzialności i małe interfejsy. Największym ograniczeniem jest częściowe odwrócenie zależności; zgodność z OCP i LSP jest ograniczona do istniejących kontraktów i punktów rozszerzeń.
 
 \subsection*{Ograniczenia rozwiązania}
 
 \begin{itemize}
-    \item zasada D jest spełniona częściowo: \texttt{RateParser} i \texttt{RateTable} są klasami konkretnymi, bez własnych abstrakcji,
+    \item \texttt{RateParser} i \texttt{RateTable} są konkretnymi zależnościami \texttt{CurrencyConverter}, bez osobnych abstrakcji,
     \item metoda \texttt{refresh} jest wspólna dla wszystkich stanów i znajduje się w klasie bazowej stanu, więc stany różnią się praktycznie metodami \texttt{convert} i \texttt{currencies},
     \item reguła zaokrąglania (dwa miejsca po przecinku) jest zapisana na stałe w \texttt{ReadyState},
     \item po nieudanym odświeżeniu konwerter przechodzi w \texttt{ErrorState}, mimo że w tabeli mogą pozostać stare kursy. Jest to świadoma decyzja: bezpieczniej zablokować przeliczanie niż liczyć na nieaktualnych danych.
@@ -208,12 +224,12 @@ Zakres testów:
     \item konwerter: wszystkie stany i przejścia (w tym powrót z \texttt{ErrorState} dzięki źródłu zawodnemu, które za pierwszym razem zgłasza błąd), ujemna kwota, nieznana waluta, wymiana strategii,
     \item polecenia menu (z podmienionym wejściem i przechwyconym wyjściem).
 \end{itemize}
-Dodatkowo kod sprawdzono analizatorem typów \texttt{mypy}.
+Zależności projektu i wersję Pythona opisuje \texttt{pyproject.toml}; wersje pakietów odtwarza plik \texttt{uv.lock}. Wymagany jest Python 3.10 lub nowszy oraz narzędzie \texttt{uv}. Pakiet \texttt{pytest} znajduje się w grupie zależności deweloperskich i nie jest wymagany do uruchomienia aplikacji.
 
-Uruchomienie testów: \texttt{pytest -v}. Uruchomienie programu: \texttt{python -m src.main}.
+Instalacja środowiska: \texttt{uv sync}. Uruchomienie testów: \texttt{uv run pytest -v}. Uruchomienie programu: \texttt{uv run python -m src.main}.
 
 \section{Wnioski}
 
-Podział na małe klasy o jednej odpowiedzialności oraz zależności skierowane ku abstrakcjom pozwoliły wymieniać źródło danych, algorytm przeliczania i interfejs użytkownika bez zmian w pozostałej części programu. Wzorzec Stan uporządkował zachowanie konwertera przy braku danych i błędach pobierania, wzorzec Obserwator rozdzielił tabelę kursów od warstwy widoku, a Iterator ukrył sposób przechowywania walut. Typ \texttt{Decimal} oraz jednokrotne zaokrąglanie na końcu obliczeń zapewniły poprawność rachunków pieniężnych. Rozwiązanie można dalej rozwijać, np. o graficzny interfejs, dodatkowe źródła danych (inne tabele NBP lub bazę danych) lub kolejnych obserwatorów.
+Podział na moduły o określonych odpowiedzialnościach oraz wykorzystanie interfejsów pozwalają wymieniać źródło danych i strategię konwersji w zdefiniowanych punktach rozszerzeń. Nie wszystkie zależności są jednak odwrócone, dlatego zgodność z SOLID jest częściowa. Wzorzec Stan porządkuje zachowanie konwertera przy braku danych i błędach pobierania, Obserwator oddziela powiadamianie widoku od implementacji tabeli, a Iterator ukrywa sposób przechowywania walut. Typ \texttt{Decimal} i zaokrąglanie na końcu obliczeń wspierają precyzję obliczeń pieniężnych. Projekt można rozwijać o interfejs graficzny, dodatkowe źródła danych lub kolejnych obserwatorów, wprowadzając nowe abstrakcje tam, gdzie uzasadni je potrzeba wymienności.
 
 \end{document}
