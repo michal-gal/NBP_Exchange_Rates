@@ -1,10 +1,11 @@
-from pathlib import Path
-from src.currency import Currency
 from decimal import Decimal
+from pathlib import Path
+
+from src.currency import Currency
 
 USD = Currency("dolar amerykański", "USD", Decimal("4.00"), 1)
 PLN = Currency("złoty polski", "PLN", Decimal("1.00"), 1)
-HUF = Currency("forint węgierski", "HUF",Decimal("1.1500"), 100)
+HUF = Currency("forint węgierski", "HUF", Decimal("1.1500"), 100)
 
 SAMPLE = """<?xml version="1.0" encoding="utf-8"?>
     <tabela_kursow typ="A">
@@ -25,4 +26,3 @@ SAMPLE = """<?xml version="1.0" encoding="utf-8"?>
     </tabela_kursow>"""
 
 SAMPLE_PATH = str(Path(__file__).parent / "sample.xml")
-

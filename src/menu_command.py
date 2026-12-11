@@ -7,6 +7,3 @@ class MenuCommand(ABC):
     @abstractmethod
     def execute(self) -> None:
         pass
-
-
-

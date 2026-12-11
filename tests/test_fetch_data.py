@@ -1,10 +1,12 @@
-from src.rate_parser import RateParser
-from src.fetch_data import FileRateSource
 from sample_data import SAMPLE_PATH
 
-def test_fetching_from_file():
-    file_fetcher = FileRateSource(SAMPLE_PATH)
-    data1 = file_fetcher.fetch()
+from src.fetch_data import FileRateSource
+from src.rate_parser import RateParser
+
+
+def test_file_source_loads_sample_xml_rates():
+    source = FileRateSource(SAMPLE_PATH)
+    data = source.fetch()
     parser = RateParser()
-    currencies = parser.parse(data1)
+    currencies = parser.parse(data)
     assert len(currencies) == 3

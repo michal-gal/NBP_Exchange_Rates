@@ -32,6 +32,18 @@ Run the test suite with:
 uv run pytest
 ```
 
+## Code quality
+Check lint issues and import ordering with:
+```bash
+uv run ruff check .
+```
+
+Check formatting or format the Python code with:
+```bash
+uv run ruff format --check .
+uv run ruff format .
+```
+
 ## Documentation
 Architecture, responsibilities, design patterns, and diagrams are described in [docs/architecture.md](docs/architecture.md).
 

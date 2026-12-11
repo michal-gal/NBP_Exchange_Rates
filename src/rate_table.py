@@ -1,10 +1,12 @@
 from __future__ import annotations
+
 from src.currency import Currency
 from src.observer import Observer
 
 
 class UnknownCurrencyError(KeyError):
     pass
+
 
 class CurrencyIterator:
     def __init__(self, currencies_list: list[Currency]):
@@ -21,8 +23,8 @@ class CurrencyIterator:
         self._index += 1
         return currency
 
-class RateTable:
 
+class RateTable:
     def __init__(self):
         self._currencies = {}
         self._observers = []
@@ -30,7 +32,7 @@ class RateTable:
     def attach(self, observer: Observer) -> None:
         self._observers.append(observer)
 
-    def detach(self,observer: Observer) -> None:
+    def detach(self, observer: Observer) -> None:
         self._observers.remove(observer)
 
     def load(self, currencies_list: list[Currency]) -> None:
@@ -44,17 +46,8 @@ class RateTable:
         except KeyError:
             raise UnknownCurrencyError(code)
 
-    
     def __len__(self) -> int:
         return len(self._currencies)
 
     def __iter__(self) -> CurrencyIterator:
         return CurrencyIterator(list(self._currencies.values()))
-
-
-
-    
-
-
-
-

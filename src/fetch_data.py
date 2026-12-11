@@ -1,5 +1,5 @@
-from abc import ABC, abstractmethod
 import urllib.request
+from abc import ABC, abstractmethod
 
 
 class RateSource(ABC):
@@ -8,15 +8,14 @@ class RateSource(ABC):
         pass
 
 
-class FileRateSource(RateSource): 
+class FileRateSource(RateSource):
     def __init__(self, path: str):
         self.path = path
 
     def fetch(self) -> bytes:
-        with open(self.path,'rb') as file:
+        with open(self.path, "rb") as file:
             data = file.read()
             return data
-
 
 
 class HttpRateSource(RateSource):
@@ -26,5 +25,3 @@ class HttpRateSource(RateSource):
         with urllib.request.urlopen(self.URL, timeout=10) as response:
             data = response.read()
         return data
-
-

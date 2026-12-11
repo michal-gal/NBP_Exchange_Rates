@@ -1,5 +1,6 @@
-from decimal import Decimal
 from dataclasses import dataclass
+from decimal import Decimal
+
 
 @dataclass(frozen=True)
 class Currency:
@@ -14,5 +15,3 @@ class Currency:
 
     def rate_per_unit(self) -> Decimal:
         return self.mid_rate / self.multiplier
-
-

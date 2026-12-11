@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 from src.menu_command import MenuCommand
 
 
@@ -16,11 +17,15 @@ class ConsoleMenu:
     def run(self) -> None:
         self._running = True
         while self._running:
-            print('Choose option:')
+            print("\n" + "-" * 40)
+            print("MAIN MENU")
+            print("-" * 40)
             for key, cmd in self._commands.items():
-                print(f'{key} - {cmd.label}')
-            command = self._commands.get(input().strip())
+                print(f"  [{key}] {cmd.label}")
+            print("-" * 40)
+            command = self._commands.get(input("Select an option: ").strip())
             if command is None:
-                print('Unknown option, try again...')
+                print("Invalid selection. Choose one of the listed options.")
             else:
+                print()
                 command.execute()
